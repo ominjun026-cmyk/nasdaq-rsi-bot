@@ -1,33 +1,22 @@
-name: US Stock Daily RSI Bot
+name: Test
 
+# 매매는 로컬 PC 에서 실행합니다(README 참고). 여기서는 키 없이 테스트만 돌립니다.
 on:
-  schedule:
-    # 월~금요일 미국 시장 마감 직후인 한국 시간 아침 7시 (UTC 22:00)에 실행
-    - cron: '0 22 * * 1-5'
+  push:
+  pull_request:
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
-  trade:
+  test:
     runs-on: ubuntu-latest
-
+    timeout-minutes: 10
     steps:
-    - name: Checkout repository
-      uses: actions/checkout@v4
-
-    - name: Set up Python
-      uses: actions/setup-python@v5
-      with:
-        python-version: '3.10'
-
-    - name: Install dependencies
-      run: |
-        pip install requests pandas
-
-    - name: Run Stock Trading Script
-      env:
-        # 깃허브 Settings -> Secrets and variables -> Actions 에 4개의 키를 등록해주세요.
-        APP_KEY: ${{ secrets.APP_KEY }}
-        APP_SECRET: ${{ secrets.APP_SECRET }}
-        CANO: ${{ secrets.CANO }}
-        ACNT_PRDT_CD: ${{ secrets.ACNT_PRDT_CD }}
-      run: python stock_bot.py
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - run: python -m unittest -v
